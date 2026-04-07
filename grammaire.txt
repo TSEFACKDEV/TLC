@@ -1,0 +1,207 @@
+==============================================================================
+  GRAMMAIRE FORMELLE DU LANGAGE LGLo
+  Compilateur LGLo — Projet TLC, ENSPD Douala
+==============================================================================
+
+G = (N, T, P, AXI)
+
+------------------------------------------------------------------------------
+N — Ensemble des symboles non-terminaux
+------------------------------------------------------------------------------
+
+N = {
+    AXI, INST, BLOC,
+    TYPE,
+    DEC_VAR, DEC_CST,
+    AFFECT,
+    SAISIE, AFFICHAGE,
+    ARGS, LISTE_ARGS,
+    INCR, DECR,
+    EXPR, EXPR_SUITE,
+    TERM, TERM_SUITE,
+    FACTEUR,
+    CONDITION, COND_SUITE, COND_BASE,
+    STRUCT_COND, SINON_SUITE,
+    STRUCT_REP, POUR_SYN, POUR_INCR,
+    FONCTION, PROCEDURE,
+    PARAMS, LISTE_PARAMS
+}
+
+------------------------------------------------------------------------------
+T — Ensemble des symboles terminaux
+------------------------------------------------------------------------------
+
+T = {
+    identi, nombre, texte,
+    <--, #,
+    var, const, ent, dec, chic, cara,
+    prendre, donner,
+    fn, proc, retourne,
+    si, sinonsi, sinon,
+    tantque, faire, pour,
+    { } ( ) ; ,
+    ++ -- += -=
+    + - * /
+    < > <= >= == <>
+    et, ou, non
+}
+
+------------------------------------------------------------------------------
+S — Axiome
+------------------------------------------------------------------------------
+
+S = AXI
+
+------------------------------------------------------------------------------
+P — Ensemble des productions
+------------------------------------------------------------------------------
+
+---------- 1. AXIOME ET SÉQUENCES D'INSTRUCTIONS ----------------------------
+
+AXI  →  INST # AXI
+      |  INST #
+      |  STRUCT_COND AXI
+      |  STRUCT_COND
+      |  STRUCT_REP AXI
+      |  STRUCT_REP
+      |  FONCTION AXI
+      |  FONCTION
+      |  PROCEDURE AXI
+      |  PROCEDURE
+
+-- INST : toute instruction terminée par #
+INST →  DEC_VAR
+      |  DEC_CST
+      |  AFFECT
+      |  SAISIE
+      |  AFFICHAGE
+      |  INCR
+      |  DECR
+      |  identi ( ARGS )        -- appel de procédure
+
+-- BLOC : séquence d'instructions à l'intérieur des délimiteurs { }
+-- (fonctions et procédures imbriquées interdites dans un bloc)
+BLOC →  INST # BLOC
+      |  INST #
+      |  STRUCT_COND BLOC
+      |  STRUCT_COND
+      |  STRUCT_REP BLOC
+      |  STRUCT_REP
+
+---------- 2. TYPES PRIMITIFS -----------------------------------------------
+
+TYPE →  ent
+      |  dec
+      |  chic
+      |  cara
+
+---------- 3. DÉCLARATIONS ---------------------------------------------------
+
+DEC_VAR →  var TYPE identi
+          |  var TYPE identi <-- EXPR
+          |  var TYPE identi <-- texte
+
+DEC_CST →  const TYPE identi <-- EXPR
+          |  const TYPE identi <-- texte
+
+---------- 4. AFFECTATION ----------------------------------------------------
+
+AFFECT  →  identi <-- EXPR
+          |  identi <-- texte
+
+---------- 5. EXPRESSIONS ARITHMÉTIQUES (sans récursion gauche) --------------
+
+-- Priorité : * / plus forte que + -
+-- Associativité gauche encodée par la suite itérative
+
+EXPR       →  TERM EXPR_SUITE
+
+EXPR_SUITE →  + TERM EXPR_SUITE
+             |  - TERM EXPR_SUITE
+             |  ε
+
+TERM       →  FACTEUR TERM_SUITE
+
+TERM_SUITE →  * FACTEUR TERM_SUITE
+             |  / FACTEUR TERM_SUITE
+             |  ε
+
+FACTEUR    →  identi
+             |  nombre
+             |  - FACTEUR                   -- négation unaire
+             |  ( EXPR )
+             |  identi ( ARGS )             -- appel de fonction dans expression
+
+---------- 6. CONDITIONS LOGIQUES --------------------------------------------
+
+COND_BASE  →  EXPR < EXPR
+             |  EXPR > EXPR
+             |  EXPR <= EXPR
+             |  EXPR >= EXPR
+             |  EXPR == EXPR
+             |  EXPR <> EXPR
+
+CONDITION  →  COND_BASE COND_SUITE
+             |  non CONDITION
+             |  ( CONDITION ) COND_SUITE
+
+COND_SUITE →  et CONDITION
+             |  ou CONDITION
+             |  ε
+
+---------- 7. ENTRÉES / SORTIES ---------------------------------------------
+
+SAISIE    →  prendre ( identi )
+
+AFFICHAGE →  donner ( EXPR )
+             |  donner ( texte )
+
+---------- 8. INCRÉMENTATION / DÉCRÉMENTATION --------------------------------
+
+INCR →  identi ++
+       |  identi += EXPR
+
+DECR →  identi --
+       |  identi -= EXPR
+
+---------- 9. STRUCTURE CONDITIONNELLE (si / sinonsi / sinon) ---------------
+
+-- SINON_SUITE résout le dangling-else grâce aux délimiteurs { }
+
+STRUCT_COND  →  si ( CONDITION ) { BLOC } SINON_SUITE
+
+SINON_SUITE  →  sinonsi ( CONDITION ) { BLOC } SINON_SUITE
+               |  sinon { BLOC }
+               |  ε
+
+---------- 10. STRUCTURES RÉPÉTITIVES ----------------------------------------
+
+STRUCT_REP →  tantque ( CONDITION ) { BLOC }
+             |  faire { BLOC } tantque ( CONDITION ) #
+             |  pour ( POUR_SYN ) { BLOC }
+
+POUR_SYN   →  DEC_VAR ; CONDITION ; POUR_INCR
+
+POUR_INCR  →  INCR
+             |  DECR
+
+---------- 11. FONCTIONS ET PROCÉDURES ---------------------------------------
+
+FONCTION  →  fn TYPE identi ( PARAMS ) { BLOC retourne EXPR # }
+
+PROCEDURE →  proc identi ( PARAMS ) { BLOC }
+
+-- Paramètres formels (avec type)
+PARAMS       →  LISTE_PARAMS
+               |  ε
+
+LISTE_PARAMS →  TYPE identi
+               |  TYPE identi , LISTE_PARAMS
+
+-- Arguments effectifs (expressions)
+ARGS         →  LISTE_ARGS
+               |  ε
+
+LISTE_ARGS   →  EXPR
+               |  EXPR , LISTE_ARGS
+
