@@ -1,57 +1,51 @@
 %{
-    #include <stdio.h>
-    #include <stdlib.h>
-    #include <string.h>
-    
-    extern int yylineno;
-    extern char* yytext;
-    extern FILE* yyin;
-    
-    void yyerror(const char* s);
-    int yylex(void);
-    
-    /* Pour compter les erreurs */
-    int nb_erreurs = 0;
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+extern int yylineno;
+extern char* yytext;
+extern FILE* yyin;
+
+void yyerror(const char* s);
+int yylex(void);
+
+int nb_erreurs = 0;
 %}
 
-/* ==================== DÉFINITIONS DES TYPES POUR yylval ==================== */
 %union {
     int nombre;
+    double decimal;
+    char caractere;
     char* string;
 }
 
-/* ==================== DÉCLARATION DES TOKENS ==================== */
-/* Mots-clés */
+/* --- Mots-clés --- */
 %token VAR CONST ENT DEC CHIC CARA
 %token PRENDRE DONNER
 %token FN PROC RETOURNE
 %token SI SINONSI SINON
 %token TANTQUE FAIRE POUR
 %token ET OU NON
+%token BREAK TRUE FALSE
 
-/* Opérateurs d'affectation */
+/* --- Opérateurs --- */
 %token FLECHE
-
-/* Opérateurs arithmétiques */
 %token PLUS MOINS FOIS DIV
 %token INCR_OP DECR_OP PLUSEQ MINUSEQ
-
-/* Opérateurs de comparaison */
 %token INF SUP INFEG SUPEG EGAL DIFF
 
-/* Séparateurs */
+/* --- Séparateurs --- */
 %token DIEZE ACCOUV ACCFER PAROUV PARFER PVIRG VIRG
 
-/* Éléments lexicaux */
+/* --- Éléments lexicaux --- */
 %token <string> IDENTI
 %token <nombre> NOMBRE
+%token <decimal> NOMBRE_DECIMAL
 %token <string> TEXTE
+%token <caractere> CARACTERE
 
-/* ==================== DÉCLARATION DES NON-TERMINAUX AVEC LEUR TYPE ==================== */
-%type <nombre> EXPR TERM FACTEUR
-%type <string> TYPE
-
-/* ==================== PRÉSÉANCES ET ASSOCIATIVITÉS ==================== */
+/* --- Précédence des opérateurs --- */
 %left ET OU
 %left EGAL DIFF INF SUP INFEG SUPEG
 %left PLUS MOINS
@@ -63,9 +57,8 @@
 
 %%
 
-/* ==================== RÈGLES DE PRODUCTION ==================== */
+/* ==================== 1. AXIOME ==================== */
 
-/* 1. AXIOME ET SÉQUENCES D'INSTRUCTIONS */
 AXI : INST DIEZE AXI
     | INST DIEZE
     | STRUCT_COND AXI
@@ -78,7 +71,8 @@ AXI : INST DIEZE AXI
     | PROCEDURE
     ;
 
-/* Instructions terminées par # */
+/* ==================== INSTRUCTIONS ==================== */
+
 INST : DEC_VAR
      | DEC_CST
      | AFFECT
@@ -86,10 +80,12 @@ INST : DEC_VAR
      | AFFICHAGE
      | INCR
      | DECR
-     | IDENTI PAROUV ARGS PARFER      /* appel de procédure */
+     | IDENTI PAROUV ARGS PARFER
+     | BREAK
      ;
 
-/* Bloc d'instructions (sans imbrication de fonctions/procédures) */
+/* ==================== BLOC ==================== */
+
 BLOC : INST DIEZE BLOC
      | INST DIEZE
      | STRUCT_COND BLOC
@@ -98,80 +94,84 @@ BLOC : INST DIEZE BLOC
      | STRUCT_REP
      ;
 
-/* 2. TYPES PRIMITIFS */
-TYPE : ENT     { $$ = "entier"; }
-     | DEC     { $$ = "decimal"; }
-     | CHIC    { $$ = "chaine"; }
-     | CARA    { $$ = "caractere"; }
+/* ==================== TYPES ==================== */
+
+TYPE : ENT
+     | DEC
+     | CHIC
+     | CARA
      ;
 
-/* 3. DÉCLARATIONS */
+/* ==================== DÉCLARATIONS ==================== */
+
 DEC_VAR : VAR TYPE IDENTI
         | VAR TYPE IDENTI FLECHE EXPR
         | VAR TYPE IDENTI FLECHE TEXTE
+        | VAR TYPE IDENTI FLECHE CARACTERE
         ;
 
 DEC_CST : CONST TYPE IDENTI FLECHE EXPR
         | CONST TYPE IDENTI FLECHE TEXTE
+        | CONST TYPE IDENTI FLECHE CARACTERE
         ;
 
-/* 4. AFFECTATION */
+/* ==================== AFFECTATION ==================== */
+
 AFFECT : IDENTI FLECHE EXPR
        | IDENTI FLECHE TEXTE
+       | IDENTI FLECHE CARACTERE
        ;
 
-/* 5. EXPRESSIONS ARITHMÉTIQUES (sans récursion gauche) */
-EXPR : TERM EXPR_SUITE
+/* ==================== EXPRESSIONS ==================== */
+
+EXPR : EXPR PLUS TERM
+     | EXPR MOINS TERM
+     | TERM
      ;
 
-EXPR_SUITE : PLUS TERM EXPR_SUITE
-           | MOINS TERM EXPR_SUITE
-           | /* epsilon */
-           ;
-
-TERM : FACTEUR TERM_SUITE
+TERM : TERM FOIS FACTEUR
+     | TERM DIV FACTEUR
+     | FACTEUR
      ;
-
-TERM_SUITE : FOIS FACTEUR TERM_SUITE
-           | DIV FACTEUR TERM_SUITE
-           | /* epsilon */
-           ;
 
 FACTEUR : IDENTI
         | NOMBRE
-        | MOINS FACTEUR %prec UMINUS    /* négation unaire */
+        | NOMBRE_DECIMAL
+        | TRUE
+        | FALSE
+        | MOINS FACTEUR %prec UMINUS
         | PAROUV EXPR PARFER
-        | IDENTI PAROUV ARGS PARFER     /* appel de fonction */
+        | IDENTI PAROUV ARGS PARFER
         ;
 
-/* 6. CONDITIONS LOGIQUES */
-COND_BASE : EXPR INF EXPR
-          | EXPR SUP EXPR
-          | EXPR INFEG EXPR
-          | EXPR SUPEG EXPR
-          | EXPR EGAL EXPR
-          | EXPR DIFF EXPR
-          ;
+/* ==================== CONDITIONS ==================== */
 
-CONDITION : COND_BASE COND_SUITE
-          | NON CONDITION %prec NON
-          | PAROUV CONDITION PARFER COND_SUITE
-          ;
+COND : COND ET COND
+     | COND OU COND
+     | PAROUV COND PARFER
+     | NON COND %prec NON
+     | TRUE
+     | FALSE
+     | EXPR INF EXPR
+     | EXPR SUP EXPR
+     | EXPR INFEG EXPR
+     | EXPR SUPEG EXPR
+     | EXPR EGAL EXPR
+     | EXPR DIFF EXPR
+     ;
 
-COND_SUITE : ET CONDITION
-           | OU CONDITION
-           | /* epsilon */
-           ;
+/* ==================== ENTRÉES/SORTIES ==================== */
 
-/* 7. ENTRÉES / SORTIES */
 SAISIE : PRENDRE PAROUV IDENTI PARFER
        ;
 
 AFFICHAGE : DONNER PAROUV EXPR PARFER
           | DONNER PAROUV TEXTE PARFER
+          | DONNER PAROUV CARACTERE PARFER
           ;
 
-/* 8. INCRÉMENTATION / DÉCRÉMENTATION */
+/* ==================== INCRÉMENTATION/DÉCRÉMENTATION ==================== */
+
 INCR : IDENTI INCR_OP
      | IDENTI PLUSEQ EXPR
      ;
@@ -180,47 +180,50 @@ DECR : IDENTI DECR_OP
      | IDENTI MINUSEQ EXPR
      ;
 
-/* 9. STRUCTURE CONDITIONNELLE (si / sinonsi / sinon) */
-STRUCT_COND : SI PAROUV CONDITION PARFER ACCOUV BLOC ACCFER SINON_SUITE
+/* ==================== STRUCTURE CONDITIONNELLE ==================== */
+
+STRUCT_COND : SI PAROUV COND PARFER ACCOUV BLOC ACCFER SINON_SUITE
             ;
 
-SINON_SUITE : SINONSI PAROUV CONDITION PARFER ACCOUV BLOC ACCFER SINON_SUITE
+SINON_SUITE : SINONSI PAROUV COND PARFER ACCOUV BLOC ACCFER SINON_SUITE
             | SINON ACCOUV BLOC ACCFER
-            | /* epsilon */
+            |
             ;
 
-/* 10. STRUCTURES RÉPÉTITIVES */
-STRUCT_REP : TANTQUE PAROUV CONDITION PARFER ACCOUV BLOC ACCFER
-           | FAIRE ACCOUV BLOC ACCFER TANTQUE PAROUV CONDITION PARFER DIEZE
+/* ==================== STRUCTURES RÉPÉTITIVES ==================== */
+
+STRUCT_REP : TANTQUE PAROUV COND PARFER ACCOUV BLOC ACCFER
+           | FAIRE ACCOUV BLOC ACCFER TANTQUE PAROUV COND PARFER DIEZE
            | POUR PAROUV POUR_SYN PARFER ACCOUV BLOC ACCFER
            ;
 
-POUR_SYN : DEC_VAR PVIRG CONDITION PVIRG POUR_INCR
+POUR_SYN : DEC_VAR PVIRG COND PVIRG POUR_INCR
          ;
 
 POUR_INCR : INCR
           | DECR
           ;
 
-/* 11. FONCTIONS ET PROCÉDURES */
+/* ==================== FONCTIONS ET PROCÉDURES ==================== */
+
 FONCTION : FN TYPE IDENTI PAROUV PARAMS PARFER ACCOUV BLOC RETOURNE EXPR DIEZE ACCFER
          ;
 
 PROCEDURE : PROC IDENTI PAROUV PARAMS PARFER ACCOUV BLOC ACCFER
           ;
 
-/* Paramètres formels */
+/* ==================== PARAMÈTRES ET ARGUMENTS ==================== */
+
 PARAMS : LISTE_PARAMS
-       | /* epsilon */
+       |
        ;
 
 LISTE_PARAMS : TYPE IDENTI
              | TYPE IDENTI VIRG LISTE_PARAMS
              ;
 
-/* Arguments effectifs */
 ARGS : LISTE_ARGS
-     | /* epsilon */
+     |
      ;
 
 LISTE_ARGS : EXPR
@@ -229,12 +232,9 @@ LISTE_ARGS : EXPR
 
 %%
 
-/* ==================== FONCTIONS ==================== */
-
 void yyerror(const char* s) {
     nb_erreurs++;
-    fprintf(stderr, "Erreur syntaxique à la ligne %d : %s (près de '%s')\n", 
-            yylineno, s, yytext);
+    fprintf(stderr, "Erreur syntaxique a la ligne %d : %s\n", yylineno, s);
 }
 
 int main(int argc, char** argv) {
@@ -249,13 +249,13 @@ int main(int argc, char** argv) {
         yyin = stdin;
     }
     
-    printf("=== Début de l'analyse du programme LGLo ===\n");
+    printf("Analyse du programme LGLo\n");
     yyparse();
     
     if (nb_erreurs == 0) {
-        printf("=== Analyse terminée avec succès (aucune erreur) ===\n");
+        printf("Succes - aucune erreur\n");
     } else {
-        printf("=== Analyse terminée avec %d erreur(s) ===\n", nb_erreurs);
+        printf("Echec - %d erreur(s)\n", nb_erreurs);
     }
     
     return 0;

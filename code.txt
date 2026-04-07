@@ -1,0 +1,68 @@
+var ent age #
+var dec prix <-- 99.99 #
+var chic nom <-- "Jean" #
+var cara lettre <-- 'A' #
+
+const ent MAX <-- 100 #
+
+age <-- 25 #
+prix <-- prix + 10.5 #
+
+age++ #
+age-- #
+age += 5 #
+age -= 2 #
+
+prendre(age) #
+donner(age) #
+donner(prix) #
+donner(nom) #
+donner(lettre) #
+donner("Bonjour") #
+
+var ent a <-- 10 #
+var ent b <-- 20 #
+var ent c <-- a + b #
+var ent d <-- (a + b) * 2 #
+
+si (age >= 18) {
+    donner("Majeur") #
+}
+
+si (age >= 18 et age < 60) {
+    donner("Adulte actif") #
+} sinonsi (age >= 60) {
+    donner("Senior") #
+} sinon {
+    donner("Mineur") #
+}
+
+si (non (age < 18)) {
+    donner("Vous avez au moins 18 ans") #
+}
+
+var ent i <-- 1 #
+tantque (i <= 5) {
+    donner(i) #
+    i++ #
+}
+
+faire {
+    donner(i) #
+    i-- #
+} tantque (i > 0) #
+
+pour (var ent j <-- 0 ; j < 3 ; j++) {
+    donner(j) #
+}
+
+proc saluer(chic nom) {
+    donner("Bonjour ") #
+    donner(nom) #
+}
+
+
+var ent resultat <-- carre(5) #
+donner(resultat) #
+
+donner("Fin du programme") #
