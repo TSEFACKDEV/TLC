@@ -543,18 +543,18 @@ static const yytype_int8 yyrhs[] =
 };
 
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
-static const yytype_uint8 yyrline[] =
+static const yytype_uint16 yyrline[] =
 {
-       0,    62,    62,    63,    64,    65,    66,    67,    68,    69,
-      70,    71,    76,    77,    78,    79,    80,    81,    82,    83,
-      84,    89,    90,    91,    92,    93,    94,    99,   100,   101,
-     102,   107,   108,   109,   110,   113,   114,   115,   120,   121,
-     122,   127,   128,   129,   132,   133,   134,   137,   138,   139,
-     140,   141,   142,   143,   144,   149,   150,   151,   152,   153,
-     154,   155,   156,   157,   158,   159,   160,   165,   168,   169,
-     170,   175,   176,   179,   180,   185,   188,   189,   190,   195,
-     196,   197,   200,   203,   204,   209,   212,   217,   218,   221,
-     222,   225,   226,   229,   230
+       0,    62,    62,    66,    70,    71,    72,    73,    74,    75,
+      76,    77,    82,    83,    84,    85,    86,    87,    88,    89,
+      93,   101,   102,   103,   104,   105,   106,   111,   112,   113,
+     114,   119,   123,   127,   131,   137,   141,   145,   153,   157,
+     161,   169,   170,   171,   174,   175,   176,   179,   180,   181,
+     182,   183,   184,   185,   186,   191,   192,   193,   194,   195,
+     196,   197,   198,   199,   200,   201,   202,   207,   213,   217,
+     221,   229,   233,   239,   243,   251,   257,   258,   262,   267,
+     271,   275,   281,   284,   285,   290,   296,   304,   305,   308,
+     309,   312,   313,   316,   317
 };
 #endif
 
@@ -1591,9 +1591,241 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-      
+        case 2:
 /* Line 1792 of yacc.c  */
-#line 1597 "lglo.tab.c"
+#line 63 "lglo.y"
+    {
+        printf("=== Instruction validee ===\n");
+    }
+    break;
+
+  case 3:
+/* Line 1792 of yacc.c  */
+#line 67 "lglo.y"
+    {
+        printf("=== Instruction validee ===\n");
+    }
+    break;
+
+  case 19:
+/* Line 1792 of yacc.c  */
+#line 90 "lglo.y"
+    {
+         printf("*** Appel de procedure: %s ***\n", (yyvsp[(1) - (4)].string));
+     }
+    break;
+
+  case 20:
+/* Line 1792 of yacc.c  */
+#line 94 "lglo.y"
+    {
+         printf("*** Instruction BREAK ***\n");
+     }
+    break;
+
+  case 31:
+/* Line 1792 of yacc.c  */
+#line 120 "lglo.y"
+    {
+            printf("*** Declaration de variable: %s (sans initialisation) ***\n", (yyvsp[(3) - (3)].string));
+        }
+    break;
+
+  case 32:
+/* Line 1792 of yacc.c  */
+#line 124 "lglo.y"
+    {
+            printf("*** Declaration de variable: %s avec initialisation ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 33:
+/* Line 1792 of yacc.c  */
+#line 128 "lglo.y"
+    {
+            printf("*** Declaration de variable: %s avec texte ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 34:
+/* Line 1792 of yacc.c  */
+#line 132 "lglo.y"
+    {
+            printf("*** Declaration de variable: %s avec caractere ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 35:
+/* Line 1792 of yacc.c  */
+#line 138 "lglo.y"
+    {
+            printf("*** Declaration de constante: %s ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 36:
+/* Line 1792 of yacc.c  */
+#line 142 "lglo.y"
+    {
+            printf("*** Declaration de constante: %s ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 37:
+/* Line 1792 of yacc.c  */
+#line 146 "lglo.y"
+    {
+            printf("*** Declaration de constante: %s ***\n", (yyvsp[(3) - (5)].string));
+        }
+    break;
+
+  case 38:
+/* Line 1792 of yacc.c  */
+#line 154 "lglo.y"
+    {
+           printf("*** Affectation: %s = expression ***\n", (yyvsp[(1) - (3)].string));
+       }
+    break;
+
+  case 39:
+/* Line 1792 of yacc.c  */
+#line 158 "lglo.y"
+    {
+           printf("*** Affectation: %s = texte ***\n", (yyvsp[(1) - (3)].string));
+       }
+    break;
+
+  case 40:
+/* Line 1792 of yacc.c  */
+#line 162 "lglo.y"
+    {
+           printf("*** Affectation: %s = caractere ***\n", (yyvsp[(1) - (3)].string));
+       }
+    break;
+
+  case 67:
+/* Line 1792 of yacc.c  */
+#line 208 "lglo.y"
+    {
+           printf("*** SAISIE: prendre(%s) ***\n", (yyvsp[(3) - (4)].string));
+       }
+    break;
+
+  case 68:
+/* Line 1792 of yacc.c  */
+#line 214 "lglo.y"
+    {
+              printf("*** AFFICHAGE: donner(expression) ***\n");
+          }
+    break;
+
+  case 69:
+/* Line 1792 of yacc.c  */
+#line 218 "lglo.y"
+    {
+              printf("*** AFFICHAGE: donner(texte) ***\n");
+          }
+    break;
+
+  case 70:
+/* Line 1792 of yacc.c  */
+#line 222 "lglo.y"
+    {
+              printf("*** AFFICHAGE: donner(caractere) ***\n");
+          }
+    break;
+
+  case 71:
+/* Line 1792 of yacc.c  */
+#line 230 "lglo.y"
+    {
+         printf("*** INCREMENTATION: %s++ ***\n", (yyvsp[(1) - (2)].string));
+     }
+    break;
+
+  case 72:
+/* Line 1792 of yacc.c  */
+#line 234 "lglo.y"
+    {
+         printf("*** INCREMENTATION: %s += expression ***\n", (yyvsp[(1) - (3)].string));
+     }
+    break;
+
+  case 73:
+/* Line 1792 of yacc.c  */
+#line 240 "lglo.y"
+    {
+         printf("*** DECREMENTATION: %s-- ***\n", (yyvsp[(1) - (2)].string));
+     }
+    break;
+
+  case 74:
+/* Line 1792 of yacc.c  */
+#line 244 "lglo.y"
+    {
+         printf("*** DECREMENTATION: %s -= expression ***\n", (yyvsp[(1) - (3)].string));
+     }
+    break;
+
+  case 75:
+/* Line 1792 of yacc.c  */
+#line 252 "lglo.y"
+    {
+                printf("*** STRUCTURE CONDITIONNELLE SI ***\n");
+            }
+    break;
+
+  case 77:
+/* Line 1792 of yacc.c  */
+#line 259 "lglo.y"
+    {
+                printf("*** Bloc SINON ***\n");
+            }
+    break;
+
+  case 79:
+/* Line 1792 of yacc.c  */
+#line 268 "lglo.y"
+    {
+               printf("*** BOUCLE TANTQUE ***\n");
+           }
+    break;
+
+  case 80:
+/* Line 1792 of yacc.c  */
+#line 272 "lglo.y"
+    {
+               printf("*** BOUCLE FAIRE...TANTQUE ***\n");
+           }
+    break;
+
+  case 81:
+/* Line 1792 of yacc.c  */
+#line 276 "lglo.y"
+    {
+               printf("*** BOUCLE POUR ***\n");
+           }
+    break;
+
+  case 85:
+/* Line 1792 of yacc.c  */
+#line 291 "lglo.y"
+    {
+             printf("*** FONCTION: %s ***\n", (yyvsp[(3) - (12)].string));
+         }
+    break;
+
+  case 86:
+/* Line 1792 of yacc.c  */
+#line 297 "lglo.y"
+    {
+              printf("*** PROCEDURE: %s ***\n", (yyvsp[(2) - (8)].string));
+          }
+    break;
+
+
+/* Line 1792 of yacc.c  */
+#line 1829 "lglo.tab.c"
       default: break;
     }
   /* User semantic actions sometimes alter yychar, and that requires
@@ -1825,12 +2057,12 @@ yyreturn:
 
 
 /* Line 2055 of yacc.c  */
-#line 233 "lglo.y"
+#line 320 "lglo.y"
 
 
 void yyerror(const char* s) {
     nb_erreurs++;
-    fprintf(stderr, "Erreur syntaxique a la ligne %d : %s\n", yylineno, s);
+    fprintf(stderr, "ERREUR SYNTAXIQUE a la ligne %d : %s (pres de '%s')\n", yylineno, s, yytext);
 }
 
 int main(int argc, char** argv) {
@@ -1845,13 +2077,14 @@ int main(int argc, char** argv) {
         yyin = stdin;
     }
     
-    printf("Analyse du programme LGLo\n");
+    printf("\n========== DEBUT DE L'ANALYSE ==========\n\n");
     yyparse();
     
+    printf("\n========== RESULTAT DE L'ANALYSE ==========\n");
     if (nb_erreurs == 0) {
-        printf("Succes - aucune erreur\n");
+        printf("SUCCES - Aucune erreur detectee\n");
     } else {
-        printf("Echec - %d erreur(s)\n", nb_erreurs);
+        printf("ECHEC - %d erreur(s) detectee(s)\n", nb_erreurs);
     }
     
     return 0;

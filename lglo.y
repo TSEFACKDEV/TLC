@@ -60,7 +60,13 @@ int nb_erreurs = 0;
 /* ==================== 1. AXIOME ==================== */
 
 AXI : INST DIEZE AXI
+    {
+        printf("=== Instruction validee ===\n");
+    }
     | INST DIEZE
+    {
+        printf("=== Instruction validee ===\n");
+    }
     | STRUCT_COND AXI
     | STRUCT_COND
     | STRUCT_REP AXI
@@ -81,7 +87,13 @@ INST : DEC_VAR
      | INCR
      | DECR
      | IDENTI PAROUV ARGS PARFER
+     {
+         printf("*** Appel de procedure: %s ***\n\n", $1);
+     }
      | BREAK
+     {
+         printf("*** Instruction BREAK ***\n\n");
+     }
      ;
 
 /* ==================== BLOC ==================== */
@@ -105,21 +117,51 @@ TYPE : ENT
 /* ==================== DÉCLARATIONS ==================== */
 
 DEC_VAR : VAR TYPE IDENTI
+        {
+            printf("*** Declaration de variable: %s (sans initialisation) ***\n\n", $3);
+        }
         | VAR TYPE IDENTI FLECHE EXPR
+        {
+            printf("*** Declaration de variable: %s avec initialisation ***\n\n", $3);
+        }
         | VAR TYPE IDENTI FLECHE TEXTE
+        {
+            printf("*** Declaration de variable: %s avec texte ***\n\n", $3);
+        }
         | VAR TYPE IDENTI FLECHE CARACTERE
+        {
+            printf("*** Declaration de variable: %s avec caractere ***\n\n", $3);
+        }
         ;
 
 DEC_CST : CONST TYPE IDENTI FLECHE EXPR
+        {
+            printf("*** Declaration de constante: %s ***\n\n", $3);
+        }
         | CONST TYPE IDENTI FLECHE TEXTE
+        {
+            printf("*** Declaration de constante: %s ***\n\n", $3);
+        }
         | CONST TYPE IDENTI FLECHE CARACTERE
+        {
+            printf("*** Declaration de constante: %s ***\n\n", $3);
+        }
         ;
 
 /* ==================== AFFECTATION ==================== */
 
 AFFECT : IDENTI FLECHE EXPR
+       {
+           printf("*** Affectation: %s = expression ***\n\n", $1);
+       }
        | IDENTI FLECHE TEXTE
+       {
+           printf("*** Affectation: %s = texte ***\n\n", $1);
+       }
        | IDENTI FLECHE CARACTERE
+       {
+           printf("*** Affectation: %s = caractere ***\n\n", $1);
+       }
        ;
 
 /* ==================== EXPRESSIONS ==================== */
@@ -163,38 +205,77 @@ COND : COND ET COND
 /* ==================== ENTRÉES/SORTIES ==================== */
 
 SAISIE : PRENDRE PAROUV IDENTI PARFER
+       {
+           printf("*** SAISIE: prendre(%s) ***\n\n", $3);
+       }
        ;
 
 AFFICHAGE : DONNER PAROUV EXPR PARFER
+          {
+              printf("*** AFFICHAGE: donner(expression) ***\n\n");
+          }
           | DONNER PAROUV TEXTE PARFER
+          {
+              printf("*** AFFICHAGE: donner(texte) ***\n\n");
+          }
           | DONNER PAROUV CARACTERE PARFER
+          {
+              printf("*** AFFICHAGE: donner(caractere) ***\n\n");
+          }
           ;
 
 /* ==================== INCRÉMENTATION/DÉCRÉMENTATION ==================== */
 
 INCR : IDENTI INCR_OP
+     {
+         printf("*** INCREMENTATION: %s++ ***\n\n", $1);
+     }
      | IDENTI PLUSEQ EXPR
+     {
+         printf("*** INCREMENTATION: %s += expression ***\n\n", $1);
+     }
      ;
 
 DECR : IDENTI DECR_OP
+     {
+         printf("*** DECREMENTATION: %s-- ***\n\n", $1);
+     }
      | IDENTI MINUSEQ EXPR
+     {
+         printf("*** DECREMENTATION: %s -= expression ***\n\n", $1);
+     }
      ;
 
 /* ==================== STRUCTURE CONDITIONNELLE ==================== */
 
 STRUCT_COND : SI PAROUV COND PARFER ACCOUV BLOC ACCFER SINON_SUITE
+            {
+                printf("*** STRUCTURE CONDITIONNELLE SI ***\n\n");
+            }
             ;
 
 SINON_SUITE : SINONSI PAROUV COND PARFER ACCOUV BLOC ACCFER SINON_SUITE
             | SINON ACCOUV BLOC ACCFER
+            {
+                printf("*** Bloc SINON ***\n\n");
+            }
             |
             ;
 
 /* ==================== STRUCTURES RÉPÉTITIVES ==================== */
 
 STRUCT_REP : TANTQUE PAROUV COND PARFER ACCOUV BLOC ACCFER
+           {
+               printf("*** BOUCLE TANTQUE ***\n\n");
+           }
            | FAIRE ACCOUV BLOC ACCFER TANTQUE PAROUV COND PARFER DIEZE
+           {
+               printf("*** BOUCLE FAIRE...TANTQUE ***\n\n");
+           }
            | POUR PAROUV POUR_SYN PARFER ACCOUV BLOC ACCFER
+           {
+               printf("*** BOUCLE POUR ***\n\n");
+           }
            ;
 
 POUR_SYN : DEC_VAR PVIRG COND PVIRG POUR_INCR
@@ -207,9 +288,15 @@ POUR_INCR : INCR
 /* ==================== FONCTIONS ET PROCÉDURES ==================== */
 
 FONCTION : FN TYPE IDENTI PAROUV PARAMS PARFER ACCOUV BLOC RETOURNE EXPR DIEZE ACCFER
+         {
+             printf("*** FONCTION: %s ***\n\n", $3);
+         }
          ;
 
 PROCEDURE : PROC IDENTI PAROUV PARAMS PARFER ACCOUV BLOC ACCFER
+          {
+              printf("*** PROCEDURE: %s ***\n\n", $2);
+          }
           ;
 
 /* ==================== PARAMÈTRES ET ARGUMENTS ==================== */
@@ -234,7 +321,7 @@ LISTE_ARGS : EXPR
 
 void yyerror(const char* s) {
     nb_erreurs++;
-    fprintf(stderr, "Erreur syntaxique a la ligne %d : %s\n", yylineno, s);
+    fprintf(stderr, "ERREUR SYNTAXIQUE a la ligne %d : %s (pres de '%s')\n", yylineno, s, yytext);
 }
 
 int main(int argc, char** argv) {
@@ -249,13 +336,14 @@ int main(int argc, char** argv) {
         yyin = stdin;
     }
     
-    printf("Analyse du programme LGLo\n");
+    printf("\n========== DEBUT DE L'ANALYSE ==========\n\n");
     yyparse();
     
+    printf("\n========== RESULTAT DE L'ANALYSE ==========\n\n");
     if (nb_erreurs == 0) {
-        printf("Succes - aucune erreur\n");
+        printf("SUCCES - Aucune erreur detectee\n\n");
     } else {
-        printf("Echec - %d erreur(s)\n", nb_erreurs);
+        printf("ECHEC - %d erreur(s) detectee(s)\n", nb_erreurs);
     }
     
     return 0;

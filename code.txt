@@ -61,6 +61,9 @@ proc saluer(chic nom) {
     donner(nom) #
 }
 
+// jeux
+
+/* massas */
 
 var ent resultat <-- carre(5) #
 donner(resultat) #
